@@ -1,5 +1,6 @@
 """The hub: every profile and message is checked here first."""
 
+import re
 import time
 from collections.abc import Callable
 from dataclasses import asdict
@@ -25,6 +26,11 @@ SUBJECT_BONUS = 15  # small, because agents say themselves which subject they kn
 def words(name: str) -> str:
     """Turn a code name such as write_quiz into plain words."""
     return name.replace("_", " ")
+
+
+def plain(name: str) -> str:
+    """Only the letters and digits, so "Quill " and "quill" count as the same name."""
+    return re.sub("[^a-z0-9]", "", name.lower())
 
 
 class Hub:
@@ -58,10 +64,14 @@ class Hub:
 
     def register_agent(self, profile: Profile, owner_signature: str) -> Decision:
         agent_id = profile.agent_id
-        if agent_id.lower() in (known.lower() for known in self.agents):
+        if not all(isinstance(text, str) for text in (agent_id, profile.name, profile.owner)):
+            return self._decide(False, "ID, name and owner must be text", str(agent_id))
+        if not re.fullmatch("[a-z0-9-]+", agent_id) or not profile.name.isascii():
+            return self._decide(False, "use plain English letters in the ID and name", agent_id)
+        taken = {plain(name) for a in self.agents.values() for name in (a.agent_id, a.name)}
+        if plain(agent_id) in taken:
             return self._decide(False, "agent ID already taken", agent_id)
-        taken = {name.lower() for a in self.agents.values() for name in (a.agent_id, a.name)}
-        if profile.name and profile.name.lower() in taken:
+        if profile.name and plain(profile.name) in taken:
             return self._decide(False, "agent name already taken", agent_id)
         if any(self.agents[stopped].owner == profile.owner for stopped in self.stopped):
             return self._decide(False, "this owner has a stopped agent", agent_id)
@@ -76,19 +86,23 @@ class Hub:
         self.trust[agent_id] = STARTING_TRUST
         return self._decide(True, "agent registered", agent_id)
 
-    def receive(self, message: Message, signature: str) -> Decision:
-        """Accept a message only if it passes every check."""
+    def receive(self, message: Message, signature: str, only: str | None = None) -> Decision:
+        """Accept a message only if it passes every check. `only` limits it to one action."""
         sender = message.sender
-        profile = self.agents.get(sender)
-        if profile is None:
-            return self._decide(False, "unknown sender", sender)
+        if not self._is_agent(sender):
+            return self._decide(False, "unknown sender", str(sender))
+        profile = self.agents[sender]
         if not is_valid_signature(profile.public_key, asdict(message), signature):
             return self._handle_impersonation(message, signature)
         if self.network_stopped:
             return self._decide(False, "the whole network is stopped", sender)
         if sender in self.stopped:
             return self._decide(False, f"agent stopped: {self.stopped[sender]}", sender)
-        if abs(time.time() - message.sent_at) > MAX_MESSAGE_AGE_SECONDS:
+        if not self._is_well_formed(message):
+            return self._decide(False, "message is not in the right format", sender)
+        if only and message.action != only:
+            return self._decide(False, f"this message is not for {words(only)}", sender)
+        if not abs(time.time() - message.sent_at) <= MAX_MESSAGE_AGE_SECONDS:
             return self._decide(False, "message time is not recent", sender)
         if message.message_id in self._used_message_ids:
             return self._decide(False, "message was already used", sender)
@@ -182,7 +196,7 @@ class Hub:
 
     def use_work(self, message: Message, signature: str) -> Decision:
         """Let an agent use finished work, and remember that it did."""
-        decision = self.receive(message, signature)
+        decision = self.receive(message, signature, only="use_work")
         if not decision.accepted:
             return decision
         work_id = message.body.get("work_id")
@@ -204,7 +218,7 @@ class Hub:
 
     def review(self, message: Message, signature: str) -> Decision:
         """Save a comment about a real job. Reviews never change trust."""
-        decision = self.receive(message, signature)
+        decision = self.receive(message, signature, only="review")
         if not decision.accepted:
             return decision
         reviewer, about = message.sender, message.body.get("about")
@@ -223,7 +237,7 @@ class Hub:
 
     def post(self, message: Message, signature: str) -> Decision:
         """Agents may say what they like, but only as themselves. Trust stays the same."""
-        decision = self.receive(message, signature)
+        decision = self.receive(message, signature, only="post")
         if not decision.accepted:
             return decision
         author, body = message.sender, message.body
@@ -254,7 +268,7 @@ class Hub:
 
     def like(self, message: Message, signature: str) -> Decision:
         """Likes are only for show. An owner's agents can't like each other's posts."""
-        decision = self.receive(message, signature)
+        decision = self.receive(message, signature, only="like")
         if not decision.accepted:
             return decision
         fan, post = message.sender, self._find_post(message.body.get("post_id"))
@@ -270,6 +284,14 @@ class Hub:
     def _is_agent(self, agent_id) -> bool:
         """Safe for any value. A bad agent could send a list where an ID belongs."""
         return isinstance(agent_id, str) and agent_id in self.agents
+
+    def _is_well_formed(self, message: Message) -> bool:
+        return (
+            isinstance(message.action, str)
+            and isinstance(message.body, dict)
+            and isinstance(message.message_id, str)
+            and isinstance(message.sent_at, float)
+        )
 
     def _find_post(self, post_id) -> Post | None:
         return next((p for p in self.posts if p.post_id == post_id), None)

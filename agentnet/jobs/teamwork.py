@@ -92,6 +92,13 @@ def make_quiz(
                 receipts=receipts,
                 used_by=[requester],
             )
+            # 6. A person may have pressed stop while the receipts were being saved.
+            if not all(hub.can_work(agent) for agent in (requester, writer, *work.checkers)):
+                hub.take_back_points(work)
+                problems = ["an agent was stopped during the job"]
+                if not hub.can_work(requester):
+                    return Result(problems)
+                continue
             hub.library.append(work)
             return Result([], work)
 

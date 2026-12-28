@@ -178,3 +178,68 @@ def test_two_agents_cannot_share_one_key(network):
     copy.profile = type(copy.profile)(**{**vars(copy.profile), "public_key": copy.keys.public_key})
     join(hub, "copier", copy)
     assert "copy" not in hub.agents
+
+
+@pytest.mark.parametrize(
+    "agent_id, name",
+    [
+        ("Quill", ""),  # an ID that is another agent's name
+        ("quill", ""),
+        ("biology-writer ", ""),
+        ("bi\u043elogy-writer", ""),  # a Cyrillic letter that looks like "o"
+        ("", ""),
+        (None, ""),
+        ("newcomer", ["Quill"]),
+        ("newcomer", "Quill "),
+        ("newcomer", "Qu\u0456ll"),
+    ],
+)
+def test_lookalike_ids_and_names_are_refused(network, agent_id, name):
+    hub, _ = network
+    copy = QuizWriter(agent_id, "copier", "biology", AI)
+    copy.profile = type(copy.profile)(**{**vars(copy.profile), "name": name})
+    join(hub, "copier", copy)
+    assert agent_id not in hub.agents
+
+
+def test_a_message_cannot_be_used_for_another_action(network):
+    hub, agents = network
+    run(network)
+    writer = agents["history-writer"]
+    message = Message("history-writer", "submit_work", {"work_id": 1})
+    for method in (hub.use_work, hub.review, hub.post, hub.like):
+        assert not method(message, message.signed_by(writer.keys)).accepted
+    assert "history-writer" not in hub.library[0].used_by
+
+
+@pytest.mark.parametrize(
+    "junk",
+    [
+        {"message_id": ["x"]},
+        {"sent_at": "now"},
+        {"sent_at": float("nan")},
+        {"sent_at": 10**400},
+        {"action": ["post"]},
+        {"body": None},
+        {"sender": ["checker"]},
+    ],
+)
+def test_malformed_signed_messages_are_refused(network, junk):
+    hub, agents = network
+    message = Message(**{"sender": "checker", "action": "check_work", "body": {}, **junk})
+    assert not hub.receive(message, message.signed_by(agents["checker"].keys)).accepted
+
+
+@pytest.mark.parametrize("stop", [Hub.stop_network, lambda hub: hub.stop("researcher", "stop")])
+def test_a_stop_while_receipts_are_saved_takes_the_points_back(network, stop):
+    hub, _ = network
+    stop_when(hub, "good work", lambda: stop(hub))
+    assert not run(network).passed
+    assert hub.library == [] and set(hub.trust.values()) == {30}
+
+
+def test_a_writer_stopped_while_receipts_are_saved_is_replaced(network):
+    hub, _ = network
+    stop_when(hub, "good work", lambda: hub.stop("biology-writer", "a person pressed stop"))
+    assert run(network).work.worker == "history-writer"
+    assert hub.trust["biology-writer"] == 30
