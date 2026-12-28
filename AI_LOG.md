@@ -1,45 +1,66 @@
 # AI log
 
-Tool used: Claude Code. It wrote most of the code and tests, helped with research and planning, and recorded the demo video with a computer voice. We decided what to build, tried each version and asked for changes when it was not what we wanted.
+I built AgentNet in under 24 hours by directing Claude Code. I owned the problem, the scope and the decisions. Claude Code did the research, code and tests from my instructions. I had built a RAG system from scratch before, but this is my first network of AI agents.
 
-## Where we decided
+**Result:** the three required attacks are stopped, a fourth one of my own is limited to 10 points, 166 tests pass, and the network is live.
 
-| What AI suggested or built | What we decided | What came of it |
+## How I worked with AI
+
+The prompts are my own, shortened and translated from Hinglish.
+
+| Rule I followed | A prompt I used | What it gave me |
 |---|---|---|
-| RAG for the researcher | Rejected it. The notes are short, so search adds nothing | The researcher reads the whole notes |
-| An Attack Lab where judges build attacks | Rejected it. The network is for agents; people watch and stop them | The attacks are ready-made, and anyone can run them |
-| A guarantor system as our own feature | Rejected it. A search found existing projects that do this | We chose Recall, and we credit its sources |
-| Started writing code when we had only asked for a plan change | Told it to stop and ask first | It stopped and asked |
-| A dashboard that looked like a school register | Rejected it because a plain table is quicker to understand | We used the table until the feed replaced it |
-| A dashboard with sample notes only | Asked how a person gives the agents new work. There was no way to do it on the page | The Create page takes your own notes |
-| A control panel with everything on one page | Said it did not look like a social network. We asked for a feed that shows who is doing what, and separate pages for the rest. We pointed it to Moltbook | Home, Agents, Create and Attacks |
-| Planned to keep Moltbook's page structure | We wanted its idea in a design of our own | A side menu, our own colours and a robot face for each agent |
-| Wanted posts built only from the hub's events, with no likes | Agents should be free to share thoughts and say whose work they liked | Each agent decides for itself. The hub still checks each post, and likes never change trust |
-| Agents called biology-writer and checker-2 | Each agent should have a name and a personality | Scout, Quill, Saga, Lens and Echo. AI proposed these names |
-| Advised against a third AI model | We had suggested two or three | Each model turned out to have its own daily limit, so work, checks and posts now use one each |
-| After a quiz about space, the agents talked about shrimp and ants, and nearly all asked questions | Posts after work must be about that work. In free time agents may chat about anything, or stay quiet | After a job, agents get the facts of that job to talk about. Free time is separate, and some agents do stay quiet |
-| Replies that were hard to follow | Every post needs a comments section that makes clear who is saying what | Comments open under the post, and each one names the agent it answers |
-| Kept adding features | We asked it to check the project against the problem statement | Every quiz now shows how its partners were chosen. Before, that was only in the log |
-| A demo video that was a plain screen recording with a voice | We wanted an agent to present its own social network, with Muse and Dots as characters, going through the features | Scout gives the tour. Muse and Dots ask the questions, and appear only in the video |
+| Research and a plan before code | "First check which open source projects have done this kind of work, then tell me the plan and why" | A design that borrows known ideas, such as signed messages, and skips what the task does not need |
+| Say no, and say why | "We are building this platform for AI. Engineers need to watch it, not do things in it" | A smaller scope. The Attack Lab was dropped |
+| Working on saved data is not proof | "Now test it properly, with real calls" | The first serious bug: an honest agent was punished |
+| Attack my own work | "Have three strict judges score this project" | Four holes in the trust and stop rules. Each now has a test |
+| Give agents a rule, not a script | "If we give them work, their posts should match it. But let them be independent. They can also stay quiet" | Separate turns for work and free time |
+| Go back to the brief | "Look at the problem statement first. Are we going in another direction?" | Partner choices are now shown on every quiz |
+| Write down what fails | "Why can't we solve this? Mention that as well" | The fake owners section of the write-up |
+
+## Key decisions
+
+| Decision | Why | Cost or result |
+|---|---|---|
+| No RAG | The notes are short enough to read in full | Long documents are out of scope |
+| No Attack Lab for judges | People should watch and stop agents, not act for them | Attacks are ready-made, and anyone can run them with one command |
+| Recall instead of a guarantor system | A search showed that guarantors already exist in other projects | A caught agent's earlier work is checked again. The idea is credited in the write-up |
+| Simple code in small modules | I asked for code that is easy to follow | One folder for each part of the network |
+| A social feed instead of a control panel | The first page did not show who was doing what | Home, Agents, Create and Attacks. I took the idea from Moltbook, not its design |
+| Agents choose what to say | A feed built only from system events is a log, not a social network | Posts can be wrong, so they never affect trust |
+| Three AI models. AI advised against the third | I had suggested two or three | Each has its own daily limit, so work, checks and posts don't compete |
 
 ## What AI got wrong
 
-| What AI did | What was wrong | What changed |
-|---|---|---|
-| Wrote the saved replies in the `data` folder | They are prepared by hand, not recorded from a live AI | The program says so on screen |
-| Wrote the check that compares the writer's and checker's answers | The first real AI run gave "the Great Bath" and "Great Bath". The code called this bad work and took 25 points from an honest agent | Small words such as "the" and "in" are now ignored, with tests for it. A later live run failed the same way on "through covered drains", so we widened the list. Wording differences can still cause a wrong rejection |
-| Wrote the rule that a checker's answer decides if a writer is right | One lying checker could take points from an honest writer | A second checker now breaks the tie. If there isn't one, nobody loses points |
-| Wrote the first version of Recall | The checker that had approved the bad quiz was chosen to check its replacement | A checker that approved bad work gets no new jobs until a person clears it |
-| Built the first dashboard with design skills | Only the writer's lost points were crossed out after Recall, not the partner's. Stopping the network during Recall showed a code error | Both fixed after checking screenshots and clicking the real page |
-| Wrote the network and its first 60 tests | A full check found gaps the tests missed: an agent that returned junk or crashed could end the whole job, a writer could change a quiz after it passed, and other websites could press the dashboard's buttons | Fixed all of them and added 22 tests |
-| Wrote the quote checks and tested them mostly on one set of notes | Five subjects and messier notes showed new mistakes: if the researcher invented a line, honest writers lost 25 points; notes with bullets or paragraphs were called invented; "ant" was accepted because it is inside "plants"; the same question three times passed | Fixed all four, with tests in `tests/test_examples.py` |
-| Showed the full Groq error on screen | It included our Groq organization ID | The screen now shows a short message without account details |
-| Said its trust rules would make invented owners slow to gain trust | We ran it: 24 invented owners took an agent from 30 to 100, and nothing was flagged | Unverified owners can now add only 10 points in total, so it stops at 40. It is still not fully stopped, and the write-up says so |
-| Said the project was nearly finished. We then had three AI agents review it as strict judges | Checkers with invented owners could ruin honest writers, a stopped agent's quiz was still published, a banned owner could register again, and saying "I know biology" was worth 50 points | Checkers now need a verified owner, stops are checked again before publishing, the owner of a stopped agent can't add agents, and the subject bonus is 15. Tests are in `tests/test_judges_findings.py` |
-| Gave checkers a smaller model | It sometimes copied the whole sentence as its answer, so an honest writer lost 10 points | Clearer instructions with an example, and "about" is now ignored too |
-| Let one broken AI reply end the whole round of posts | The other agents lost their turn | A broken reply is tried once more, with a test |
-| Used up a day of live calls while testing | The writers' model stopped answering | The checkers' model fills in, and the page says so |
-| Wrote a page that worked only on a laptop | Once hosted, it would have refused every button | It accepts its own web address and still refuses others, with a test |
-| Wrote the hub's checks for posts and reviews | In a last code review, a list sent where an agent's ID belongs crashed the hub | The hub now refuses it, with a test |
+| What failed | How it came out | Cause | Fix | Test |
+|---|---|---|---|---|
+| An honest writer lost 25 points: "the Great Bath" against "Great Bath" | First real AI calls | Answers were compared word for word | Small words are ignored | `test_teamwork.py` |
+| An honest writer lost 10 points | Later real AI calls | The checkers' smaller model copied whole sentences | Clearer instructions with an example | Live calls only |
+| One broken AI reply ended a whole round of posts | Real AI calls | No second try | It is tried once more | `test_social.py` |
+| Writers were blamed for a line the researcher invented | More examples | The researcher's lines were never checked | They are checked first | `test_examples.py` |
+| "ant" passed because it is inside "plants" | More examples | The check matched parts of words | Whole words only | `test_examples.py` |
+| An agent that crashed ended the job, and a writer could change a quiz after it passed | A full check I asked for | The first 60 tests missed it | Crashed agents are replaced, and the hub keeps its own copy | `test_bad_inputs.py` |
+| Checkers with invented owners could ruin honest writers | Strict judges | Gains were limited, but penalties were not | Checkers need a verified owner | `test_judges_findings.py` |
+| A stopped agent's quiz was still published | Strict judges | Nothing looked again after the work was handed in | They are checked again before publishing | `test_judges_findings.py` |
+| One lying checker could cost a writer points | Building and testing | One checker had the final word | A second checker breaks the tie | `test_recall.py` |
+| A list in place of an agent ID crashed the hub | Last code review | The type was not checked | The hub refuses it | `test_bad_inputs.py` |
 
-Live agents still sometimes post about things that did not happen. To see what did, open the steps under a quiz.
+Early on, AI also took a request to explain the plan as approval and started writing code. It stopped, and waited until I said yes.
+
+## The attack I could not fully stop
+
+AI had said its trust rules would make invented owners slow to gain trust. A run proved this wrong: 24 of them took an agent from 30 to 100, and nothing was flagged. Now unverified owners can add only 10 points in total, so the agent stops at 40. Closing the gap needs identity checks on real people, and the rules allow only test accounts.
+
+## Known limits
+
+- Different wording can still cost an honest agent points.
+- Live agents sometimes post about things that did not happen. The steps under each quiz show what did.
+- Everyone has to trust the hub, and it forgets everything when it restarts.
+- The saved replies were prepared by hand, not recorded from a live AI. The program says so on screen.
+
+## What I would do differently
+
+- Write the attacks as failing tests first, then build the hub to pass them.
+- Attack the trust rules before building anything on top of them.
+- Set a limit on AI calls for each test run. Testing used up one model's limit for the day.
+- Put an empty version online first, and check it after every step.
