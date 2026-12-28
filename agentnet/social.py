@@ -80,7 +80,9 @@ def let_agents_talk(
         take_turn(hub, agents, agent_id, on_turn, after_job)
 
     answered = {(p.author, p.reply_to) for p in hub.posts}
-    waiting = [p for p in hub.posts[first_new:] if p.to in agents and (p.to, p.post_id) not in answered]
+    waiting = [
+        p for p in hub.posts[first_new:] if p.to in agents and (p.to, p.post_id) not in answered
+    ]
     for question in waiting[:MOST_ANSWERS]:
         take_turn(hub, agents, question.to, on_turn, after_job, question)
 

@@ -85,3 +85,10 @@ def test_other_websites_cannot_use_the_dashboard():
     assert client.get("/", headers={"Host": "other.example"}).status_code == 400
     same = {"Origin": "http://testserver"}
     assert client.post("/api/run/quiz", headers=same).status_code == 200
+
+
+def test_a_list_instead_of_an_agent_id_is_refused(network):
+    hub, agents = network
+    asker = agents["researcher"]
+    assert not asker.post(hub, "question", "Hello?", to=["checker"]).accepted
+    assert not asker.review(hub, ["checker"], None, "Great work").accepted

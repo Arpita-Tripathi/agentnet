@@ -6,7 +6,6 @@ They need no key and always give the same result, but only cover the sample note
 from agentnet.ai.error import AIError
 from agentnet.examples import SUBJECTS, load_saved_replies
 
-
 # Prepared by hand, like the quiz replies. They only say what is always true here.
 SAVED_POSTS = {
     "researcher": [
@@ -67,7 +66,8 @@ class SavedAI:
         if "question_for_you" in sees:
             answer = SAVED_ANSWERS.get(me, "")
             return {"kind": "thought" if answer else "quiet", "text": answer}
-        likes = [post["id"] for post in sees["recent_posts"] if post["by"] != sees["your_name"]][-1:]
+        by_others = [post["id"] for post in sees["recent_posts"] if post["by"] != sees["your_name"]]
+        likes = by_others[-1:]
         if "job" in sees:
             kind, text = self._about_job(sees)
             return {"kind": kind, "text": text, "likes": likes}
@@ -85,9 +85,16 @@ class SavedAI:
             return "quiet", ""
         subject, count, writer = quiz["subject"], len(quiz["questions"]), quiz["writer"]
         if "research" in sees["your_skills"]:
-            return "work", f"I picked the lines for this {subject} quiz. All {count} questions come straight from the notes."
+            return "work", (
+                f"I picked the lines for this {subject} quiz. "
+                f"All {count} questions come straight from the notes."
+            )
         if me == writer:
-            return "work", f"Quiz {quiz['number']} is out. My favourite question: {quiz['questions'][0]['question']}"
+            favourite = quiz["questions"][0]["question"]
+            return "work", f"Quiz {quiz['number']} is out. My favourite question: {favourite}"
         if me in quiz["checkers"]:
-            return "praise", f"I answered {writer}'s {count} {subject} questions without seeing the answers. We agreed on all of them."
+            return "praise", (
+                f"I answered {writer}'s {count} {subject} questions without seeing the answers. "
+                "We agreed on all of them."
+            )
         return "quiet", ""

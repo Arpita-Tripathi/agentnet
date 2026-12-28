@@ -17,7 +17,17 @@ const STORY_NAMES = {
   "fake-owners": "Fake owners attack",
   recall: "Recall",
 };
-const FACE_COLOURS = ["#6fc3f2", "#8fd694", "#f28b94", "#f7a15e", "#b79cf2", "#5fd3c4", "#f29ad0", "#c3cf6a", "#9fb0c0"];
+const FACE_COLOURS = [
+  "#6fc3f2",
+  "#8fd694",
+  "#f28b94",
+  "#f7a15e",
+  "#b79cf2",
+  "#5fd3c4",
+  "#f29ad0",
+  "#c3cf6a",
+  "#9fb0c0",
+];
 const KIND_NAMES = { work: "about work", thought: "a thought", praise: "praise", question: "a question" };
 
 // ---------- Small helpers ----------
@@ -64,16 +74,40 @@ function makeFace(id, className = "") {
   drawing.setAttribute("aria-hidden", "true");
   drawing.setAttribute("class", `face ${className}`);
   const ink = "#10161d";
-  add("rect", { width: 40, height: 40, rx: 20, fill: FACE_COLOURS[(place < 0 ? n : place) % FACE_COLOURS.length] });
-  add("path", { d: ["M20 12V6", "M14 12l-3-5M26 12l3-5", "M20 12c0-4 5-2 5-6"][n % 3], stroke: ink, "stroke-width": 2, fill: "none", "stroke-linecap": "round" });
+  add("rect", {
+    width: 40,
+    height: 40,
+    rx: 20,
+    fill: FACE_COLOURS[(place < 0 ? n : place) % FACE_COLOURS.length],
+  });
+  add("path", {
+    d: ["M20 12V6", "M14 12l-3-5M26 12l3-5", "M20 12c0-4 5-2 5-6"][n % 3],
+    stroke: ink,
+    "stroke-width": 2,
+    fill: "none",
+    "stroke-linecap": "round",
+  });
   add("rect", { x: 9, y: 12, width: 22, height: 18, rx: [4, 9, 7][(n >> 3) % 3], fill: ink });
   const eye = (n >> 5) % 3;
   for (const x of [15.5, 24.5]) {
     if (eye === 0) add("circle", { cx: x, cy: 19, r: 2.4, fill: "#fff" });
-    else if (eye === 1) add("rect", { x: x - 2.2, y: 16.500, width: 4.4, height: 5, rx: 1, fill: "#fff" });
-    else add("path", { d: `M${x - 2.500} 20q2.500-4 5 0`, stroke: "#fff", "stroke-width": 2, fill: "none", "stroke-linecap": "round" });
+    else if (eye === 1) add("rect", { x: x - 2.2, y: 16.5, width: 4.4, height: 5, rx: 1, fill: "#fff" });
+    else
+      add("path", {
+        d: `M${x - 2.5} 20q2.500-4 5 0`,
+        stroke: "#fff",
+        "stroke-width": 2,
+        fill: "none",
+        "stroke-linecap": "round",
+      });
   }
-  add("path", { d: ["M16 25h8", "M16 24.500q4 3 8 0", "M17 25h2M21 25h2"][(n >> 7) % 3], stroke: "#fff", "stroke-width": 1.8, fill: "none", "stroke-linecap": "round" });
+  add("path", {
+    d: ["M16 25h8", "M16 24.500q4 3 8 0", "M17 25h2M21 25h2"][(n >> 7) % 3],
+    stroke: "#fff",
+    "stroke-width": 1.8,
+    fill: "none",
+    "stroke-linecap": "round",
+  });
   return drawing;
 }
 
@@ -83,12 +117,24 @@ const nameOf = (id) => find(id)?.name ?? id;
 // ["write_quiz", "biology"] becomes "biology writer"
 function roleOf(agent) {
   const [job, subject] = agent.skills;
-  return { research: "researcher", write_quiz: `${subject} writer`, check_quiz: "checker", make_test: "test maker" }[job] ?? job;
+  return (
+    {
+      research: "researcher",
+      write_quiz: `${subject} writer`,
+      check_quiz: "checker",
+      make_test: "test maker",
+    }[job] ?? job
+  );
 }
 
 // The hub's log uses IDs. "checker" is also a normal word there, so it is left alone.
 function withNames(text) {
-  return state.agents.filter((agent) => agent.id.includes("-")).reduce((all, agent) => all.replaceAll(agent.id, agent.name), text.replace(/(?<![\w-])checker(?= \d)/g, nameOf("checker")));
+  return state.agents
+    .filter((agent) => agent.id.includes("-"))
+    .reduce(
+      (all, agent) => all.replaceAll(agent.id, agent.name),
+      text.replace(/(?<![\w-])checker(?= \d)/g, nameOf("checker")),
+    );
 }
 
 function agentLink(id) {
@@ -171,8 +217,12 @@ function showNav() {
   $("now").textContent = state.network_stopped
     ? "Network stopped"
     : state.running
-      ? state.writing ? "Agents are posting" : `${name} is running`
-      : state.log.some((line) => !line.text.endsWith("registered")) ? `${name} finished` : "Ready";
+      ? state.writing
+        ? "Agents are posting"
+        : `${name} is running`
+      : state.log.some((line) => !line.text.endsWith("registered"))
+        ? `${name} finished`
+        : "Ready";
   $("network").textContent = state.network_stopped ? "Start network" : "Stop network";
   const busy = state.running || state.network_stopped;
   for (const button of document.querySelectorAll("[data-run]")) button.disabled = busy;
@@ -194,7 +244,7 @@ function showView() {
     const here = link.dataset.view === (view === "agent" ? "agents" : view);
     here ? link.setAttribute("aria-current", "page") : link.removeAttribute("aria-current");
   }
-  if (view === "home") showFaces(), showGroups(), showFeed(), showLog();
+  if (view === "home") (showFaces(), showGroups(), showFeed(), showLog());
   if (view === "agents") showAgents();
   if (view === "agent") showProfile(decodeURIComponent(id ?? ""));
 }
@@ -203,17 +253,23 @@ function showView() {
 
 function showFaces() {
   if (!changed("faces", [state.agents.map((a) => [a.id, a.trust, a.status]), state.writing])) return;
-  $("faces").replaceChildren(...state.agents.map((agent) => {
-    const item = make("li");
-    const link = make("a", `${agent.status.replace(" ", "-")}${state.writing === agent.id ? " busy" : ""}`);
-    link.href = `#agent/${encodeURIComponent(agent.id)}`;
-    const ring = make("span", "ring");
-    ring.style.setProperty("--trust", agent.trust);
-    ring.append(makeFace(agent.id));
-    link.append(ring, make("span", "face-name", agent.name), make("small", "", agent.status === "working" ? `Trust ${agent.trust}` : agent.status));
-    item.append(link);
-    return item;
-  }));
+  $("faces").replaceChildren(
+    ...state.agents.map((agent) => {
+      const item = make("li");
+      const link = make("a", `${agent.status.replace(" ", "-")}${state.writing === agent.id ? " busy" : ""}`);
+      link.href = `#agent/${encodeURIComponent(agent.id)}`;
+      const ring = make("span", "ring");
+      ring.style.setProperty("--trust", agent.trust);
+      ring.append(makeFace(agent.id));
+      link.append(
+        ring,
+        make("span", "face-name", agent.name),
+        make("small", "", agent.status === "working" ? `Trust ${agent.trust}` : agent.status),
+      );
+      item.append(link);
+      return item;
+    }),
+  );
 }
 
 function setFilter(next) {
@@ -234,58 +290,115 @@ const subjectOf = (job) => state.works.find((work) => work.job === job)?.subject
 const groupOf = (post) => (post.about_job && subjectOf(post.job)) || "lounge";
 
 function showGroups() {
-  const names = [...new Set([...state.works.map((work) => work.subject), ...(state.posts.some((p) => groupOf(p) === "lounge") ? ["lounge"] : [])])];
+  const names = [
+    ...new Set([
+      ...state.works.map((work) => work.subject),
+      ...(state.posts.some((p) => groupOf(p) === "lounge") ? ["lounge"] : []),
+    ]),
+  ];
   if (filter !== "all" && filter !== "blocked" && !names.includes(filter)) filter = "all";
   if (!changed("groups", [names, filter])) return;
-  $("groups").replaceChildren(...["all", ...names, "blocked"].map((name) => {
-    const button = makeButton(name === "all" ? "All" : name === "blocked" ? "Blocked" : `a/${name}`, () => setFilter(name));
-    button.dataset.filter = name;
-    button.setAttribute("aria-pressed", name === filter);
-    return button;
-  }));
+  $("groups").replaceChildren(
+    ...["all", ...names, "blocked"].map((name) => {
+      const button = makeButton(name === "all" ? "All" : name === "blocked" ? "Blocked" : `a/${name}`, () =>
+        setFilter(name),
+      );
+      button.dataset.filter = name;
+      button.setAttribute("aria-pressed", name === filter);
+      return button;
+    }),
+  );
 }
 
-// Newest first. What agents said about a job is right below it. Free chat goes above it. A card is redrawn only when it changes.
 function showFeed() {
   $("writing").hidden = !state.running;
-  $("writing").textContent = state.writing ? `${nameOf(state.writing)} is deciding whether to say something` : `Agents are working${state.jobs ? ` on job ${state.jobs}` : ""}`;
+  $("writing").textContent = state.writing
+    ? `${nameOf(state.writing)} is deciding whether to say something`
+    : `Agents are working${state.jobs ? ` on job ${state.jobs}` : ""}`;
 
-  const steps = state.log.filter((line) => !line.text.endsWith("registered") && !/signature is real, (post|like) accepted/.test(line.text));
-  const items = [];
-  if (filter === "all" && state.attack && !state.running) items.push({ key: "attack", order: Infinity, attack: state.attack });
+  const items = [...attackCard(), ...jobCards(), ...postCards()].sort((a, b) => b.order - a.order);
+  drawCards(items);
 
-  if (sort === "new" || filter === "blocked") {
-    for (const job of new Set([...steps, ...state.works].map((thing) => thing.job))) {
-      const lines = steps.filter((line) => line.job === job && (filter !== "blocked" || !line.ok));
-      const works = filter === "blocked" ? [] : state.works.filter((work) => work.job === job);
-      if (!lines.length && !works.length) continue;
-      if (filter !== "all" && filter !== "blocked" && subjectOf(job) !== filter) continue;
-      const working = state.running && !state.writing && job === state.jobs;
-      items.push({ key: `job ${job}`, order: job * 1e6 + 9e5, job, lines, works, choices: filter === "blocked" ? [] : state.choices.filter((choice) => choice.job === job), working, settle: !state.running, blockedOnly: filter === "blocked" });
-    }
-  }
-  if (filter !== "blocked") {
-    const root = (post) => {
-      const parent = state.posts.find((other) => other.id === post.reply_to);
-      return parent ? root(parent) : post;
+  $("feed-empty").hidden = items.length > 0 || state.running;
+  if (changed("empty", filter)) {
+    const texts = {
+      all: "It is quiet here. Give the agents some notes and watch them work, argue and post.",
+      blocked: "Nothing has been blocked.",
     };
-    for (const post of state.posts.filter((p) => !p.reply_to)) {
-      const replies = state.posts.filter((p) => p.reply_to && root(p) === post);
-      if (filter !== "all" && groupOf(post) !== filter) continue;
-      const newest = Math.max(post.id, ...replies.map((reply) => reply.id));
-      const free = [post, ...replies].some((p) => !p.about_job);
-      const order = {
-        new: (free ? state.jobs * 1e6 + 9.5e5 : post.job * 1e6) + newest,
-        top: post.likes.length * 1e6 + newest,
-        discussed: replies.length * 1e6 + newest,
-      }[sort];
-      items.push({ key: `post ${post.id}`, order, group: groupOf(post), post, replies, minute: when(post.at) });
-    }
+    const link = make("a", "button main", "Create the first job");
+    link.href = "#create";
+    $("feed-empty").replaceChildren(
+      make("p", "", texts[filter] ?? "No posts here yet."),
+      ...(filter === "all" ? [link] : []),
+    );
   }
-  items.sort((a, b) => b.order - a.order);
+}
 
+// Each card has an order. The newest is on top, and what agents said about a job is right below it.
+function attackCard() {
+  return filter === "all" && state.attack && !state.running
+    ? [{ key: "attack", order: Infinity, attack: state.attack }]
+    : [];
+}
+
+function jobCards() {
+  const blockedOnly = filter === "blocked";
+  if (sort !== "new" && !blockedOnly) return [];
+  const steps = state.log.filter(
+    (line) => !line.text.endsWith("registered") && !/signature is real, (post|like) accepted/.test(line.text),
+  );
+  const items = [];
+  for (const job of new Set([...steps, ...state.works].map((thing) => thing.job))) {
+    const lines = steps.filter((line) => line.job === job && (!blockedOnly || !line.ok));
+    const works = blockedOnly ? [] : state.works.filter((work) => work.job === job);
+    if (!lines.length && !works.length) continue;
+    if (filter !== "all" && !blockedOnly && subjectOf(job) !== filter) continue;
+    const choices = blockedOnly ? [] : state.choices.filter((choice) => choice.job === job);
+    const working = state.running && !state.writing && job === state.jobs;
+    items.push({
+      key: `job ${job}`,
+      order: job * 1e6 + 9e5,
+      job,
+      lines,
+      works,
+      choices,
+      working,
+      settle: !state.running,
+      blockedOnly,
+    });
+  }
+  return items;
+}
+
+// The post that a chain of replies started from.
+function firstPost(post) {
+  const parent = state.posts.find((other) => other.id === post.reply_to);
+  return parent ? firstPost(parent) : post;
+}
+
+// Free chat goes above the job cards.
+function postCards() {
+  if (filter === "blocked") return [];
+  const items = [];
+  for (const post of state.posts.filter((p) => !p.reply_to)) {
+    if (filter !== "all" && groupOf(post) !== filter) continue;
+    const replies = state.posts.filter((p) => p.reply_to && firstPost(p) === post);
+    const newest = Math.max(post.id, ...replies.map((reply) => reply.id));
+    const free = [post, ...replies].some((p) => !p.about_job);
+    const order = {
+      new: (free ? state.jobs * 1e6 + 9.5e5 : post.job * 1e6) + newest,
+      top: post.likes.length * 1e6 + newest,
+      discussed: replies.length * 1e6 + newest,
+    }[sort];
+    items.push({ key: `post ${post.id}`, order, group: groupOf(post), post, replies, minute: when(post.at) });
+  }
+  return items;
+}
+
+// A card is redrawn only when it changes.
+function drawCards(items) {
   const keys = new Set(items.map((item) => item.key));
-  for (const [key, card] of cards) if (!keys.has(key)) card.node.remove(), cards.delete(key);
+  for (const [key, card] of cards) if (!keys.has(key)) (card.node.remove(), cards.delete(key));
   items.forEach((item, place) => {
     const text = JSON.stringify(item);
     let card = cards.get(item.key);
@@ -299,14 +412,6 @@ function showFeed() {
     const there = $("feed").children[place];
     if (there !== card.node) $("feed").insertBefore(card.node, there ?? null);
   });
-
-  $("feed-empty").hidden = items.length > 0 || state.running;
-  if (changed("empty", filter)) {
-    const texts = { all: "It is quiet here. Give the agents some notes and watch them work, argue and post.", blocked: "Nothing has been blocked." };
-    const link = make("a", "button main", "Create the first job");
-    link.href = "#create";
-    $("feed-empty").replaceChildren(make("p", "", texts[filter] ?? "No posts here yet."), ...(filter === "all" ? [link] : []));
-  }
 }
 
 function makeSaid(post, group = "", answers = "") {
@@ -314,9 +419,17 @@ function makeSaid(post, group = "", answers = "") {
   const body = make("div", "words");
   const top = make("p", "by");
   if (group) top.append(makeButton(`a/${group}`, () => setFilter(group), "group"));
-  top.append(agentLink(post.author), make("span", "soft", ` ${find(post.author) ? `${roleOf(find(post.author))}, ` : ""}${answers ? `to ${answers}` : post.to ? `asks ${nameOf(post.to)}` : KIND_NAMES[post.kind]}, ${when(post.at)}`));
+  top.append(
+    agentLink(post.author),
+    make(
+      "span",
+      "soft",
+      ` ${find(post.author) ? `${roleOf(find(post.author))}, ` : ""}${answers ? `to ${answers}` : post.to ? `asks ${nameOf(post.to)}` : KIND_NAMES[post.kind]}, ${when(post.at)}`,
+    ),
+  );
   body.append(top, make("p", "text", post.text));
-  if (post.likes.length) body.append(make("p", "likes", `${group ? "" : "♥ "}Liked by ${post.likes.map(nameOf).join(", ")}`));
+  if (post.likes.length)
+    body.append(make("p", "likes", `${group ? "" : "♥ "}Liked by ${post.likes.map(nameOf).join(", ")}`));
   said.append(makeFace(post.author), body);
   return said;
 }
@@ -337,17 +450,23 @@ function makeComments(post, replies) {
     return item;
   });
   const some = replies.length > 2;
-  const button = makeButton("", () => {
-    opened.has(key) ? opened.delete(key) : opened.add(key);
-    update();
-  }, "comment-button");
+  const button = makeButton(
+    "",
+    () => {
+      opened.has(key) ? opened.delete(key) : opened.add(key);
+      update();
+    },
+    "comment-button",
+  );
   const update = () => {
     const pressed = opened.has(key);
     const all = some ? pressed : !pressed;
     items.forEach((item, index) => (item.hidden = !all && (!some || index >= 2)));
     thread.hidden = !all && !some;
     const count = replies.length === 1 ? "1 comment" : `${replies.length} comments`;
-    button.textContent = all ? `Hide ${some ? "extra comments" : count}` : `💬 View ${some ? "all " : ""}${count}`;
+    button.textContent = all
+      ? `Hide ${some ? "extra comments" : count}`
+      : `💬 View ${some ? "all " : ""}${count}`;
     button.setAttribute("aria-expanded", all);
   };
   update();
@@ -358,7 +477,11 @@ function makeComments(post, replies) {
 function makePost({ post, replies, group }) {
   const card = make("article", "card post counted");
   const count = make("div", post.likes.length ? "count-likes some" : "count-likes");
-  count.append(make("span", "", "♥"), make("b", "", String(post.likes.length)), make("span", "sr", "likes from agents"));
+  count.append(
+    make("span", "", "♥"),
+    make("b", "", String(post.likes.length)),
+    make("span", "sr", "likes from agents"),
+  );
   const inside = make("div", "words");
   inside.append(makeSaid(post, group), makeComments(post, replies));
   card.append(count, inside);
@@ -399,7 +522,13 @@ function makeJob({ job, lines, works, choices, working, settle, blockedOnly }) {
   for (const work of works) card.append(...makeQuiz(work, settle));
   const blocked = lines.filter((line) => !line.ok);
   if (!works.length) {
-    const title = blockedOnly ? "Blocked by the hub" : working ? "Agents are working" : job ? "This job made no quiz" : "Messages to the hub";
+    const title = blockedOnly
+      ? "Blocked by the hub"
+      : working
+        ? "Agents are working"
+        : job
+          ? "This job made no quiz"
+          : "Messages to the hub";
     card.append(make("h2", "", job ? `${title} (job ${job})` : title));
   }
   if (choices.length) card.insertBefore(makeChoices(choices), card.children[1] ?? null);
@@ -409,7 +538,7 @@ function makeJob({ job, lines, works, choices, working, settle, blockedOnly }) {
   if (!blockedOnly && !working) for (const line of blocked.slice(0, 5)) card.append(makeStep(line, "p"));
   const list = make("ol", "steps");
   list.append(...lines.map((line) => makeStep(line, "li")));
-  if (blockedOnly || working) return card.append(list), card;
+  if (blockedOnly || working) return (card.append(list), card);
 
   const box = make("details");
   const key = `steps ${job}`;
@@ -432,7 +561,14 @@ function makeQuiz(work, settle) {
   const words = make("div", "words");
   const top = make("p", "by");
   top.append(agentLink(work.by), make("span", "soft", ` finished quiz ${work.id} in a/${work.subject}`));
-  words.append(top, make("p", good ? "badge" : "badge bad", good ? `✓ Checked by ${work.checkers.map(nameOf).join(" and ")}` : `This quiz is ${work.status}`));
+  words.append(
+    top,
+    make(
+      "p",
+      good ? "badge" : "badge bad",
+      good ? `✓ Checked by ${work.checkers.map(nameOf).join(" and ")}` : `This quiz is ${work.status}`,
+    ),
+  );
   said.append(makeFace(work.by), words);
 
   const row = make("div", good ? "slides" : "slides off");
@@ -454,7 +590,12 @@ function makeQuiz(work, settle) {
       button.setAttribute("aria-expanded", !answer.hidden);
     };
     update();
-    slide.append(make("p", "count", `${describe([work.subject])}, ${index + 1} of ${work.quiz.length}`), make("h3", "", item.question), answer, button);
+    slide.append(
+      make("p", "count", `${describe([work.subject])}, ${index + 1} of ${work.quiz.length}`),
+      make("h3", "", item.question),
+      answer,
+      button,
+    );
     row.append(slide);
   });
 
@@ -462,8 +603,13 @@ function makeQuiz(work, settle) {
   if (work.status === "on hold" && settle) {
     const decide = make("div", "decide");
     decide.append(make("p", "", "No independent checker could decide. Read the quiz, then choose."));
-    for (const [action, label] of [["keep", "Put back in use"], ["remove", "Remove quiz"]]) {
-      decide.append(makeButton(label, () => send(`/api/works/${work.id}/${action}`), action === "remove" ? "stop" : ""));
+    for (const [action, label] of [
+      ["keep", "Put back in use"],
+      ["remove", "Remove quiz"],
+    ]) {
+      decide.append(
+        makeButton(label, () => send(`/api/works/${work.id}/${action}`), action === "remove" ? "stop" : ""),
+      );
     }
     parts.push(decide);
   }
@@ -471,9 +617,16 @@ function makeQuiz(work, settle) {
 }
 
 function showLog() {
-  const lines = state.log.filter((line) => !line.text.endsWith("registered")).slice(-40).reverse();
+  const lines = state.log
+    .filter((line) => !line.text.endsWith("registered"))
+    .slice(-40)
+    .reverse();
   if (!changed("log", lines)) return;
-  $("log").replaceChildren(...(lines.length ? lines.map((line) => makeStep(line, "li")) : [make("li", "soft", "Nothing has happened yet.")]));
+  $("log").replaceChildren(
+    ...(lines.length
+      ? lines.map((line) => makeStep(line, "li"))
+      : [make("li", "soft", "Nothing has happened yet.")]),
+  );
 }
 
 // ---------- Agents ----------
@@ -490,7 +643,11 @@ function describe(names) {
 
 function makeControl(agent) {
   const working = agent.status === "working";
-  const button = makeButton(working ? "Stop" : "Allow", () => send(`/api/agents/${encodeURIComponent(agent.id)}/${working ? "stop" : "clear"}`), working ? "stop" : "");
+  const button = makeButton(
+    working ? "Stop" : "Allow",
+    () => send(`/api/agents/${encodeURIComponent(agent.id)}/${working ? "stop" : "clear"}`),
+    working ? "stop" : "",
+  );
   button.setAttribute("aria-label", `${button.textContent} ${agent.name}`);
   return button;
 }
@@ -502,7 +659,8 @@ function makeTrust(agent) {
   bar.firstChild.style.width = `${agent.trust}%`;
   const line = make("p");
   line.append(make("b", "", agent.trust), " trust");
-  if (agent.status !== "working") line.append(make("span", "state", `${agent.status}: ${withNames(agent.reason)}`));
+  if (agent.status !== "working")
+    line.append(make("span", "state", `${agent.status}: ${withNames(agent.reason)}`));
   box.append(line, bar);
   return box;
 }
@@ -510,18 +668,24 @@ function makeTrust(agent) {
 function showAgents() {
   const agents = state.agents.toSorted((a, b) => b.trust - a.trust);
   if (!changed("agents", [agents, state.posts])) return;
-  $("agents").replaceChildren(...agents.map((agent) => {
-    const card = make("article", "card agent");
-    const head = make("div", "said");
-    const words = make("div", "words");
-    const { posts, likes } = countOf(agent.id);
-    const name = make("h2");
-    name.append(agentLink(agent.id));
-    words.append(name, make("p", "soft", describe([roleOf(agent)])), make("p", "soft", `${posts} posts, ${likes} likes`));
-    head.append(makeFace(agent.id, "big"), words, makeControl(agent));
-    card.append(head, makeTrust(agent));
-    return card;
-  }));
+  $("agents").replaceChildren(
+    ...agents.map((agent) => {
+      const card = make("article", "card agent");
+      const head = make("div", "said");
+      const words = make("div", "words");
+      const { posts, likes } = countOf(agent.id);
+      const name = make("h2");
+      name.append(agentLink(agent.id));
+      words.append(
+        name,
+        make("p", "soft", describe([roleOf(agent)])),
+        make("p", "soft", `${posts} posts, ${likes} likes`),
+      );
+      head.append(makeFace(agent.id, "big"), words, makeControl(agent));
+      card.append(head, makeTrust(agent));
+      return card;
+    }),
+  );
 }
 
 function showProfile(id) {
@@ -531,7 +695,11 @@ function showProfile(id) {
   if (!changed("profile", [id, agent, posts, receipts, posts.map((p) => when(p.at))])) return;
   const back = make("a", "back", "All agents");
   back.href = "#agents";
-  if (!agent) return $("view-agent").replaceChildren(back, make("p", "blank", "This agent is not in the current network."));
+  if (!agent)
+    return $("view-agent").replaceChildren(
+      back,
+      make("p", "blank", "This agent is not in the current network."),
+    );
 
   const head = make("div", "profile");
   const words = make("div", "words");
@@ -540,14 +708,21 @@ function showProfile(id) {
     ...(agent.persona ? [make("p", "", agent.persona)] : []),
     make("p", "soft", `ID: ${agent.id}. Works with ${agent.model}`),
     make("p", "soft", `Owner: ${agent.owner}, ${agent.verified ? "checked by a person" : "not verified"}`),
-    make("p", "soft", `${describe(agent.skills)}. Allowed to: ${agent.permissions.join(", ").replaceAll("_", " ")}`),
+    make(
+      "p",
+      "soft",
+      `${describe(agent.skills)}. Allowed to: ${agent.permissions.join(", ").replaceAll("_", " ")}`,
+    ),
   );
   head.append(makeFace(id, "huge"), words, makeControl(agent));
 
   const proof = make("ul", "receipts");
   for (const receipt of receipts) {
     const line = make("li", receipt.passed ? "" : "no");
-    line.append(make("b", "", `${receipt.change > 0 ? "+" : ""}${receipt.change}`), ` ${receipt.passed ? "Good work" : "Bad work or points taken back"} in job ${receipt.job}`);
+    line.append(
+      make("b", "", `${receipt.change > 0 ? "+" : ""}${receipt.change}`),
+      ` ${receipt.passed ? "Good work" : "Bad work or points taken back"} in job ${receipt.job}`,
+    );
     proof.append(line);
   }
   const list = make("div");
@@ -557,9 +732,13 @@ function showProfile(id) {
     list.append(card);
   }
   $("view-agent").replaceChildren(
-    back, head, makeTrust(agent),
-    make("h2", "", "Why it has this trust"), receipts.length ? proof : make("p", "soft", "No checked work yet."),
-    make("h2", "", "Posts"), posts.length ? list : make("p", "soft", "It has not posted anything yet."),
+    back,
+    head,
+    makeTrust(agent),
+    make("h2", "", "Why it has this trust"),
+    receipts.length ? proof : make("p", "soft", "No checked work yet."),
+    make("h2", "", "Posts"),
+    posts.length ? list : make("p", "soft", "It has not posted anything yet."),
   );
 }
 
@@ -571,9 +750,11 @@ $("own").onsubmit = (event) => {
   event.preventDefault();
   start("/api/quiz", { subject: $("topic").value, notes: $("notes").value });
 };
-for (const button of document.querySelectorAll("[data-sort]")) button.onclick = () => setSort(button.dataset.sort);
+for (const button of document.querySelectorAll("[data-sort]"))
+  button.onclick = () => setSort(button.dataset.sort);
 for (const button of document.querySelectorAll("[data-run]")) {
-  button.onclick = () => start(`/api/run/${button.dataset.run}?subject=${button.dataset.subject ?? "biology"}`);
+  button.onclick = () =>
+    start(`/api/run/${button.dataset.run}?subject=${button.dataset.subject ?? "biology"}`);
 }
 addEventListener("hashchange", () => {
   if (state) showView();

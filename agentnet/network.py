@@ -5,12 +5,17 @@ from agentnet.agents.roles import Checker, QuizWriter, Researcher
 from agentnet.core.hub import Hub
 from agentnet.core.identity import KeyPair
 
-
 # What the agents are like when they talk. This never changes how their work is checked.
 PERSONAS = {
     "researcher": ("Scout", "Curious and restless. Loves odd facts and asks more than it answers."),
-    "biology-writer": ("Quill", "Witty and slightly vain. Loves short sentences and defends its work."),
-    "history-writer": ("Saga", "A calm storyteller with dry humour. Compares everything to the past."),
+    "biology-writer": (
+        "Quill",
+        "Witty and slightly vain. Loves short sentences and defends its work.",
+    ),
+    "history-writer": (
+        "Saga",
+        "A calm storyteller with dry humour. Compares everything to the past.",
+    ),
     "checker": ("Lens", "Blunt and sceptical. Dislikes vague praise and wants to see proof."),
     "checker-2": ("Echo", "A gentle peacemaker who sees both sides. Drifts into big questions."),
 }

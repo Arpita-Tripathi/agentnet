@@ -78,6 +78,17 @@ def run_recall(ai) -> None:
         print(f"  {agent_id}: {before} -> {hub.trust[agent_id]}")
 
 
+def run_dashboard(ai) -> None:
+    """A hosting service sets PORT. On a laptop, only this computer can open the page."""
+    host, port = "127.0.0.1", 8000
+    if hosted_port := os.getenv("PORT"):
+        host, port = "0.0.0.0", int(hosted_port)
+        print("Port", port)
+    else:
+        print(f"Open http://{host}:{port} (press Ctrl+C here to close)")
+    uvicorn.run(create_app(ai), host=host, port=port, log_level="warning")
+
+
 def show_config(config: Config) -> None:
     print("AI provider:", config.provider)
     print("API key:", "found (hidden)" if config.api_key else "not set")
@@ -101,11 +112,7 @@ def main() -> None:
             case ["recall"]:
                 run_recall(make_ai(config))
             case ["dashboard"]:
-                # A hosting service sets PORT. On a laptop, only this computer can open the page.
-                port = os.getenv("PORT")
-                print("Open http://127.0.0.1:8000 (press Ctrl+C here to close)" if not port else f"Port {port}")
-                host = "0.0.0.0" if port else "127.0.0.1"
-                uvicorn.run(create_app(make_ai(config)), host=host, port=int(port or 8000), log_level="warning")
+                run_dashboard(make_ai(config))
             case ["config"]:
                 show_config(config)
             case _:

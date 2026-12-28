@@ -72,7 +72,9 @@ def test_message_with_wrong_time_is_blocked(network, offset):
 def test_agent_cannot_exceed_its_permissions(network):
     hub, writer_keys, _ = network
     message = Message("writer", "check_work", {})
-    assert hub.receive(message, message.signed_by(writer_keys)).reason == "not allowed to check work"
+    assert (
+        hub.receive(message, message.signed_by(writer_keys)).reason == "not allowed to check work"
+    )
 
 
 def test_stopped_agent_is_blocked(network):

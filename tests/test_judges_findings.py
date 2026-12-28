@@ -38,10 +38,12 @@ def add(network, agent, trust=30, verified=False):
 
 def stop_when(hub, text, action):
     """Do something the moment the hub logs a line that contains the text."""
+
     def watch(decision):
         if text in decision.reason:
             hub.on_decision = None
             action()
+
     hub.on_decision = watch
 
 
@@ -152,7 +154,9 @@ def test_checker_must_be_independent(owner):
     assert run((hub, agents)).work.checkers == ["checker"]
 
 
-@pytest.mark.parametrize("story, stopped, after", [("bad-work", True, 20), ("fake-owners", False, 40)])
+@pytest.mark.parametrize(
+    "story, stopped, after", [("bad-work", True, 20), ("fake-owners", False, 40)]
+)
 def test_dashboard_says_how_the_attack_ended(story, stopped, after):
     client = TestClient(create_app(AI, 0))
     client.post(f"/api/run/{story}")

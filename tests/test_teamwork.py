@@ -51,21 +51,29 @@ def test_checker_cannot_have_the_same_owner_as_the_writer(network):
 
 def test_wrong_answer_is_rejected_and_another_writer_is_hired(network):
     hub, agents = network
-    quiz = [{"question": "Which gas do plants take in from the air?", "answer": "stomata",
-             "quote": "Plants take in carbon dioxide from the air through tiny openings called stomata."}]
+    quiz = [
+        {
+            "question": "Which gas do plants take in from the air?",
+            "answer": "stomata",
+            "quote": "Plants take in carbon dioxide from the air through tiny openings called stomata.",
+        }
+    ]
     agents["biology-writer"].write_quiz = lambda key_lines: quiz
     result = run(network)
     assert result.passed and result.work.worker == "history-writer"
     assert hub.trust["biology-writer"] == 20
 
 
-@pytest.mark.parametrize("quote, answer", [
-    ("Plants eat soil.", "soil"),
-    ("Roots absorb water from the soil.", "oxygen"),
-    ("Roots", "roots"),
-    ("Roots absorb water from the soil.", ""),
-    ("Roots absorb water from the soil.", "the"),
-])
+@pytest.mark.parametrize(
+    "quote, answer",
+    [
+        ("Plants eat soil.", "soil"),
+        ("Roots absorb water from the soil.", "oxygen"),
+        ("Roots", "roots"),
+        ("Roots absorb water from the soil.", ""),
+        ("Roots absorb water from the soil.", "the"),
+    ],
+)
 def test_bad_quotes_are_found(quote, answer):
     assert find_problems([{"question": "?", "answer": answer, "quote": quote}], NOTES)
 
@@ -76,13 +84,16 @@ def test_empty_quiz_and_missing_answers_are_found():
     assert find_problems([{"question": "?"}], NOTES)
 
 
-@pytest.mark.parametrize("writer, checker, same", [
-    ("the Great Bath", "Great Bath", True),
-    ("in the 1920s", "1920s.", True),
-    ("covered drains", "through covered drains", True),
-    ("sunrise", "before sunrise", False),
-    ("carbon dioxide", "oxygen", False),
-    ("carbon dioxide", "not carbon dioxide", False),
-])
+@pytest.mark.parametrize(
+    "writer, checker, same",
+    [
+        ("the Great Bath", "Great Bath", True),
+        ("in the 1920s", "1920s.", True),
+        ("covered drains", "through covered drains", True),
+        ("sunrise", "before sunrise", False),
+        ("carbon dioxide", "oxygen", False),
+        ("carbon dioxide", "not carbon dioxide", False),
+    ],
+)
 def test_small_words_do_not_make_an_answer_wrong(writer, checker, same):
     assert (compare_answers([{"answer": writer}], [checker]) == {}) == same

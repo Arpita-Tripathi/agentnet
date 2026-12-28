@@ -1,4 +1,4 @@
-"""The network that is on screen, and the story running in it."""
+"""Runs one story at a time in the background, and describes it for the page."""
 
 import threading
 import time
@@ -58,7 +58,9 @@ class Session:
             if not same_network:
                 self.start_new_network("quiz" if story == "talk" else story)
             self.error = ""
-            self.worker = threading.Thread(target=self._work, args=(story, subject, notes), daemon=True)
+            self.worker = threading.Thread(
+                target=self._work, args=(story, subject, notes), daemon=True
+            )
             self.worker.start()
 
     def _work(self, story: str, subject: str, notes: str | None) -> None:
@@ -114,7 +116,13 @@ class Session:
             ],
             "choices": list(hub.choices),
             "receipts": [
-                {"job": r.job, "by": r.requester, "agent": r.worker, "passed": r.passed, "change": r.trust_change}
+                {
+                    "job": r.job,
+                    "by": r.requester,
+                    "agent": r.worker,
+                    "passed": r.passed,
+                    "change": r.trust_change,
+                }
                 for r in list(hub.receipt_book.receipts)
             ],
             "agents": [self._agent(agent_id) for agent_id in list(hub.agents)],

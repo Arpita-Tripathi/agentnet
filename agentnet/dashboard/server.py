@@ -62,7 +62,9 @@ def create_app(ai, seconds_per_step: float = 0.4) -> FastAPI:
         if not subject or not notes:
             raise HTTPException(400, "Write a topic and paste some notes first.")
         if len(subject) > MAX_TOPIC or len(notes) > MAX_NOTES:
-            raise HTTPException(400, f"Use up to {MAX_TOPIC} letters for the topic and {MAX_NOTES} for the notes.")
+            raise HTTPException(
+                400, f"Use up to {MAX_TOPIC} letters for the topic and {MAX_NOTES} for the notes."
+            )
         session.run("quiz", subject, notes)
         return session.state()
 

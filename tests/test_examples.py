@@ -38,7 +38,9 @@ def test_a_wrong_answer_is_caught_in_every_subject(subject):
     first_word = quiz[0]["quote"].split()[0]  # it is in the quote, so only a checker can object
     hub, agents = build_network(SavedAI())
     writer = hub.find_agent("write_quiz", "submit_work", subject)
-    agents[writer].write_quiz = lambda _: [{**quiz[0], "answer": f"{first_word} {quiz[0]['quote'].split()[1]}"}]
+    agents[writer].write_quiz = lambda _: [
+        {**quiz[0], "answer": f"{first_word} {quiz[0]['quote'].split()[1]}"}
+    ]
     result = do_job(hub, agents["researcher"], agents, load_notes(subject), subject)
     assert result.passed and result.work.worker != writer
     assert hub.trust[writer] == 20
@@ -49,9 +51,16 @@ def test_dashboard_has_a_button_for_every_subject():
     assert all(f'data-subject="{subject}"' in page for subject in SUBJECTS)
 
 
-@pytest.mark.parametrize("notes", [
-    f"- {LINE}", f"* {LINE}", f"• {LINE}", f"2. {LINE}", f"First line. {LINE} Last line.",
-])
+@pytest.mark.parametrize(
+    "notes",
+    [
+        f"- {LINE}",
+        f"* {LINE}",
+        f"• {LINE}",
+        f"2. {LINE}",
+        f"First line. {LINE} Last line.",
+    ],
+)
 def test_bullets_and_paragraphs_are_real_quotes(notes):
     assert find_problems([item()], notes) == []
 
@@ -61,11 +70,14 @@ def test_hindi_notes_work():
     assert find_problems([item("पानी", "जड़ें क्या सोखती हैं?", line)], line) == []
 
 
-@pytest.mark.parametrize("quiz", [
-    [item("ant")],  # only part of the word "plants"
-    [item(), item()],
-    [item(question=" ")],
-])
+@pytest.mark.parametrize(
+    "quiz",
+    [
+        [item("ant")],  # only part of the word "plants"
+        [item(), item()],
+        [item(question=" ")],
+    ],
+)
 def test_poor_quizzes_are_found(quiz):
     assert find_problems(quiz, LINE)
 

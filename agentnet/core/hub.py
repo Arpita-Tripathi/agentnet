@@ -176,7 +176,9 @@ class Hub:
             change = round(self.trust[agent_id] - old_trust, 1)
             reason = f"points from quiz {work.work_id} taken back"
             self.receipt_book.add(self.job, "hub", agent_id, False, [reason], change)
-            self._decide(True, f"{reason}, trust {old_trust:g} to {self.trust[agent_id]:g}", agent_id)
+            self._decide(
+                True, f"{reason}, trust {old_trust:g} to {self.trust[agent_id]:g}", agent_id
+            )
 
     def use_work(self, message: Message, signature: str) -> Decision:
         """Let an agent use finished work, and remember that it did."""
@@ -206,7 +208,7 @@ class Hub:
         if not decision.accepted:
             return decision
         reviewer, about = message.sender, message.body.get("about")
-        if about not in self.agents:
+        if not self._is_agent(about):
             return self._decide(False, "review is about an unknown agent", reviewer)
         if self._same_owner(reviewer, about):
             self.flagged[reviewer] = "reviewed an agent with the same owner"
@@ -233,11 +235,20 @@ class Hub:
             return self._decide(False, "unknown kind of post", author)
         if reply_to is not None and self._find_post(reply_to) is None:
             return self._decide(False, "reply is to an unknown post", author)
-        if to is not None and (to not in self.agents or to == author):
+        if to is not None and (not self._is_agent(to) or to == author):
             return self._decide(False, "question is for an unknown agent", author)
         self.posts.append(
-            Post(len(self.posts) + 1, author, kind, text, self.job, reply_to, to, message.sent_at,
-                 body.get("about_job") is True)
+            Post(
+                len(self.posts) + 1,
+                author,
+                kind,
+                text,
+                self.job,
+                reply_to,
+                to,
+                message.sent_at,
+                body.get("about_job") is True,
+            )
         )
         return decision
 
@@ -255,6 +266,10 @@ class Hub:
             return self._decide(False, "already liked this post", fan)
         post.likes.append(fan)
         return decision
+
+    def _is_agent(self, agent_id) -> bool:
+        """Safe for any value. A bad agent could send a list where an ID belongs."""
+        return isinstance(agent_id, str) and agent_id in self.agents
 
     def _find_post(self, post_id) -> Post | None:
         return next((p for p in self.posts if p.post_id == post_id), None)

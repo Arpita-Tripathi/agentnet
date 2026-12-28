@@ -8,9 +8,9 @@ from agentnet.agents.roles import Researcher
 from agentnet.ai import AIError
 from agentnet.core.hub import Hub
 from agentnet.core.models import Work
-from agentnet.core.trust import OUTVOTED_PENALTY
+from agentnet.core.trust import OUTVOTED_PENALTY, Receipt
 from agentnet.jobs.checks import find_problems, keep_real_lines
-from agentnet.jobs.judging import judge_answers
+from agentnet.jobs.judging import Verdict, judge_answers
 
 
 @dataclass
@@ -30,15 +30,10 @@ def make_quiz(
 
     # 1. The researcher picks the key lines and asks for a quiz writer.
     requester = researcher.profile.agent_id
-    picked = researcher.pick_key_lines(notes)
-    key_lines = keep_real_lines(picked, notes)  # a writer must not be blamed for a bad line
-    if key_lines != picked:
-        hub.note(requester, "picked lines that are not in the notes, they were left out")
+    key_lines = pick_real_lines(hub, researcher, notes)
     if not key_lines:
         return Result(["the researcher found no real lines in the notes"])
-    request = researcher.send(
-        hub, "request_work", {"skill": "write_quiz", "key_lines": key_lines}
-    )
+    request = researcher.send(hub, "request_work", {"skill": "write_quiz", "key_lines": key_lines})
     if not request.accepted:
         return Result([request.reason])
 
@@ -46,9 +41,7 @@ def make_quiz(
     problems = ["no quiz writer available"]
     while True:
         # 2. The hub finds a writer. After bad work, it tries the next one.
-        writer = hub.find_agent(
-            "write_quiz", "submit_work", subject, already_tried=tuple(tried)
-        )
+        writer = hub.find_agent("write_quiz", "submit_work", subject, already_tried=tuple(tried))
         if writer is None:
             return Result(problems)
         tried.append(writer)
@@ -85,14 +78,8 @@ def make_quiz(
             continue
 
         # 5. The hub saves receipts and updates trust.
-        passed = not problems
-        receipts = [hub.record_job(requester, writer, passed, problems, OUTVOTED_PENALTY)]
-        for checker in verdict.good_checkers:
-            receipts.append(hub.record_job(requester, checker, True, []))
-        if verdict.outvoted_checker:
-            reason = ["the second checker agreed with the writer"]
-            hub.record_job(requester, verdict.outvoted_checker, False, reason, OUTVOTED_PENALTY)
-        if passed:
+        receipts = save_receipts(hub, requester, writer, verdict)
+        if not problems:
             work = Work(
                 work_id=len(hub.library) + 1,
                 job=hub.job,
@@ -107,3 +94,25 @@ def make_quiz(
             )
             hub.library.append(work)
             return Result([], work)
+
+
+def pick_real_lines(hub: Hub, researcher: Researcher, notes: str) -> list[str]:
+    """Leave out invented lines here, so that no writer is blamed for them."""
+    picked = researcher.pick_key_lines(notes)
+    key_lines = keep_real_lines(picked, notes)
+    if key_lines != picked:
+        note = "picked lines that are not in the notes, they were left out"
+        hub.note(researcher.profile.agent_id, note)
+    return key_lines
+
+
+def save_receipts(hub: Hub, requester: str, writer: str, verdict: Verdict) -> list[Receipt]:
+    """Update the trust of everyone who took part in a decided job."""
+    passed = not verdict.problems
+    receipts = [hub.record_job(requester, writer, passed, verdict.problems, OUTVOTED_PENALTY)]
+    for checker in verdict.good_checkers:
+        receipts.append(hub.record_job(requester, checker, True, []))
+    if verdict.outvoted_checker:
+        reason = ["the second checker agreed with the writer"]
+        hub.record_job(requester, verdict.outvoted_checker, False, reason, OUTVOTED_PENALTY)
+    return receipts

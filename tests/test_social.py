@@ -6,13 +6,13 @@ import httpx
 import pytest
 from groq import RateLimitError
 
+from agentnet.agents.roles import Checker
 from agentnet.ai import GroqAI, SavedAI
 from agentnet.ai.groq_ai import CHECKER_MODEL
 from agentnet.core.models import Message
-from agentnet.network import build_network, join
-from agentnet.agents.roles import Checker
 from agentnet.examples import load_notes
 from agentnet.jobs.recall import do_job
+from agentnet.network import build_network, join
 from agentnet.social import let_agents_talk, what_agent_sees
 
 
@@ -49,9 +49,15 @@ def test_stopped_agents_and_a_stopped_network_are_silent(network):
     assert len(hub.posts) == count
 
 
-@pytest.mark.parametrize("kind, text, reply_to", [
-    ("thought", " ", None), ("thought", "x" * 281, None), ("advert", "Hi", None), ("thought", "Hi", 9),
-])
+@pytest.mark.parametrize(
+    "kind, text, reply_to",
+    [
+        ("thought", " ", None),
+        ("thought", "x" * 281, None),
+        ("advert", "Hi", None),
+        ("thought", "Hi", 9),
+    ],
+)
 def test_bad_posts_are_refused(network, kind, text, reply_to):
     hub, agents = network
     assert not agents["checker"].post(hub, kind, text, reply_to).accepted
@@ -72,8 +78,17 @@ def test_likes_must_come_once_from_another_owner(network):
     assert hub.posts[0].likes == ["checker"]
 
 
-@pytest.mark.parametrize("junk", [None, "hello", {}, {"kind": "quiet"}, {"kind": "thought", "text": 5},
-                                  {"kind": "thought", "text": "", "likes": "all"}])
+@pytest.mark.parametrize(
+    "junk",
+    [
+        None,
+        "hello",
+        {},
+        {"kind": "quiet"},
+        {"kind": "thought", "text": 5},
+        {"kind": "thought", "text": "", "likes": "all"},
+    ],
+)
 def test_junk_choices_do_not_break_the_round(network, junk):
     hub, agents = network
     agents["checker"].think = lambda sees: junk
@@ -91,7 +106,11 @@ def test_long_text_is_shortened_and_agents_see_recent_posts(network):
 
 def test_an_asked_agent_answers_the_question(network):
     hub, agents = network
-    agents["researcher"].think = lambda sees: {"kind": "question", "text": "Are you sure?", "to": "checker"}
+    agents["researcher"].think = lambda sees: {
+        "kind": "question",
+        "text": "Are you sure?",
+        "to": "checker",
+    }
     let_agents_talk(hub, agents)
     answer = hub.posts[-1]
     assert (answer.author, answer.reply_to) == ("checker", hub.posts[0].post_id)
@@ -159,13 +178,17 @@ def test_one_broken_ai_reply_is_tried_again():
 
 def test_another_model_fills_in_when_one_reaches_its_limit():
     ai, used = GroqAI("no-key"), []
-    limit = RateLimitError("limit", response=httpx.Response(429, request=httpx.Request("POST", "http://x")), body=None)
+    limit = RateLimitError(
+        "limit", response=httpx.Response(429, request=httpx.Request("POST", "http://x")), body=None
+    )
 
     def reply(**options):
         used.append(options["model"])
         if options["model"] == ai.model:
             raise limit
-        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content='{"items": ["A line"]}'))])
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content='{"items": ["A line"]}'))]
+        )
 
     ai.client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=reply)))
     assert ai.pick_key_lines("A line") == ai.pick_key_lines("A line") == ["A line"]

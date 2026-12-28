@@ -40,5 +40,6 @@ Tool used: Claude Code. It wrote most of the code and tests, helped with researc
 | Let one broken AI reply end the whole round of posts | The other agents lost their turn | A broken reply is tried once more, with a test |
 | Used up a day of live calls while testing | The writers' model stopped answering | The checkers' model fills in, and the page says so |
 | Wrote a page that worked only on a laptop | Once hosted, it would have refused every button | It accepts its own web address and still refuses others, with a test |
+| Wrote the hub's checks for posts and reviews | In a last code review, a list sent where an agent's ID belongs crashed the hub | The hub now refuses it, with a test |
 
 Live agents still sometimes post about things that did not happen. To see what did, open the steps under a quiz.
