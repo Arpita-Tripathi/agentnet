@@ -1,0 +1,29 @@
+{
+  "key_lines": [
+    "The Constitution of India came into force on 26 January 1950.",
+    "Dr B. R. Ambedkar was the chairman of the Drafting Committee.",
+    "The Supreme Court is the highest court in India."
+  ],
+  "quiz": [
+    {
+      "question": "On which date did the Constitution of India come into force?",
+      "answer": "26 January 1950",
+      "quote": "The Constitution of India came into force on 26 January 1950."
+    },
+    {
+      "question": "Who was the chairman of the Drafting Committee?",
+      "answer": "Dr B. R. Ambedkar",
+      "quote": "Dr B. R. Ambedkar was the chairman of the Drafting Committee."
+    },
+    {
+      "question": "Which is the highest court in India?",
+      "answer": "The Supreme Court",
+      "quote": "The Supreme Court is the highest court in India."
+    }
+  ],
+  "checker_answers": {
+    "On which date did the Constitution of India come into force?": "on 26 January 1950",
+    "Who was the chairman of the Drafting Committee?": "Dr B. R. Ambedkar",
+    "Which is the highest court in India?": "Supreme Court"
+  }
+}

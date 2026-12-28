@@ -1,0 +1,7 @@
+A force is a push or a pull on an object.
+Force is measured in newtons (N).
+Friction is a force that acts between two surfaces in contact.
+Friction always opposes the motion of an object.
+Lubricants such as oil reduce friction.
+Speed is the distance travelled divided by the time taken.
+Light travels at about 3 x 10^8 m/s in a vacuum.

@@ -1,0 +1,29 @@
+{
+  "key_lines": [
+    "The Earth takes about 24 hours to rotate once on its axis.",
+    "The Prime Meridian passes through Greenwich in London.",
+    "The Pacific is the largest ocean in the world."
+  ],
+  "quiz": [
+    {
+      "question": "How long does the Earth take to rotate once on its axis?",
+      "answer": "about 24 hours",
+      "quote": "The Earth takes about 24 hours to rotate once on its axis."
+    },
+    {
+      "question": "Which place in London does the Prime Meridian pass through?",
+      "answer": "Greenwich",
+      "quote": "The Prime Meridian passes through Greenwich in London."
+    },
+    {
+      "question": "Which is the largest ocean in the world?",
+      "answer": "The Pacific",
+      "quote": "The Pacific is the largest ocean in the world."
+    }
+  ],
+  "checker_answers": {
+    "How long does the Earth take to rotate once on its axis?": "about 24 hours",
+    "Which place in London does the Prime Meridian pass through?": "Greenwich",
+    "Which is the largest ocean in the world?": "Pacific"
+  }
+}

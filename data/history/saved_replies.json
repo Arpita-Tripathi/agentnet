@@ -1,0 +1,29 @@
+{
+  "key_lines": [
+    "Mohenjo-daro had a large public pool known as the Great Bath.",
+    "Houses in these cities were built with baked bricks.",
+    "Traders used small stone seals to mark their goods."
+  ],
+  "quiz": [
+    {
+      "question": "What was the large public pool in Mohenjo-daro called?",
+      "answer": "the Great Bath",
+      "quote": "Mohenjo-daro had a large public pool known as the Great Bath."
+    },
+    {
+      "question": "What were the houses in these cities built with?",
+      "answer": "baked bricks",
+      "quote": "Houses in these cities were built with baked bricks."
+    },
+    {
+      "question": "What did traders use to mark their goods?",
+      "answer": "small stone seals",
+      "quote": "Traders used small stone seals to mark their goods."
+    }
+  ],
+  "checker_answers": {
+    "What was the large public pool in Mohenjo-daro called?": "Great Bath",
+    "What were the houses in these cities built with?": "baked bricks",
+    "What did traders use to mark their goods?": "small stone seals"
+  }
+}

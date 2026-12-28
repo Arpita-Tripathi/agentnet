@@ -1,0 +1,29 @@
+{
+  "key_lines": [
+    "Force is measured in newtons (N).",
+    "Friction always opposes the motion of an object.",
+    "Light travels at about 3 x 10^8 m/s in a vacuum."
+  ],
+  "quiz": [
+    {
+      "question": "In which unit is force measured?",
+      "answer": "newtons (N)",
+      "quote": "Force is measured in newtons (N)."
+    },
+    {
+      "question": "What does friction always oppose?",
+      "answer": "the motion of an object",
+      "quote": "Friction always opposes the motion of an object."
+    },
+    {
+      "question": "How fast does light travel in a vacuum?",
+      "answer": "about 3 x 10^8 m/s",
+      "quote": "Light travels at about 3 x 10^8 m/s in a vacuum."
+    }
+  ],
+  "checker_answers": {
+    "In which unit is force measured?": "newtons (N)",
+    "What does friction always oppose?": "motion of an object",
+    "How fast does light travel in a vacuum?": "about 3 x 10^8 m/s"
+  }
+}

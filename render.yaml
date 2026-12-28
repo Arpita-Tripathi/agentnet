@@ -1,0 +1,17 @@
+# Settings for hosting on render.com. The key is typed into Render, never saved in this file.
+# To run without live AI, change AI_PROVIDER to saved in Render.
+services:
+  - type: web
+    name: agentnet
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m agentnet dashboard
+    healthCheckPath: /api/state
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: AI_PROVIDER
+        value: groq
+      - key: AI_API_KEY
+        sync: false # Render asks for it

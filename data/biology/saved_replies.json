@@ -1,0 +1,29 @@
+{
+  "key_lines": [
+    "The green pigment chlorophyll absorbs sunlight.",
+    "Plants take in carbon dioxide from the air through tiny openings called stomata.",
+    "Plants release oxygen as a by-product of photosynthesis."
+  ],
+  "quiz": [
+    {
+      "question": "Which pigment absorbs sunlight?",
+      "answer": "Chlorophyll",
+      "quote": "The green pigment chlorophyll absorbs sunlight."
+    },
+    {
+      "question": "Which gas do plants take in from the air?",
+      "answer": "Carbon dioxide",
+      "quote": "Plants take in carbon dioxide from the air through tiny openings called stomata."
+    },
+    {
+      "question": "Which gas do plants release during photosynthesis?",
+      "answer": "Oxygen",
+      "quote": "Plants release oxygen as a by-product of photosynthesis."
+    }
+  ],
+  "checker_answers": {
+    "Which pigment absorbs sunlight?": "chlorophyll",
+    "Which gas do plants take in from the air?": "carbon dioxide",
+    "Which gas do plants release during photosynthesis?": "oxygen"
+  }
+}
