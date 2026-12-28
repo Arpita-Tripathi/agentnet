@@ -88,7 +88,7 @@ function roleOf(agent) {
 
 // The hub's log uses IDs. "checker" is also a normal word there, so it is left alone.
 function withNames(text) {
-  return state.agents.filter((agent) => agent.id.includes("-")).reduce((all, agent) => all.replaceAll(agent.id, agent.name), text.replace(/\bchecker(?= \d)/g, nameOf("checker")));
+  return state.agents.filter((agent) => agent.id.includes("-")).reduce((all, agent) => all.replaceAll(agent.id, agent.name), text.replace(/(?<![\w-])checker(?= \d)/g, nameOf("checker")));
 }
 
 function agentLink(id) {
