@@ -1,36 +1,58 @@
 # AI log
 
-I built AgentNet in under 24 hours by directing Claude Code. I owned the problem, the scope and the decisions. Claude Code did the research, code and tests from my instructions. I had built a RAG system from scratch before, but this is my first network of AI agents.
+I directed Claude Code to build AgentNet. It did the research, code and tests. I set the direction, questioned its choices and asked for proof.
 
 **Result:** the three required attacks are stopped, a fourth one of my own is limited to 10 points, 186 tests pass, and the network is live.
 
-## How I worked with AI
+## Where I changed the direction
 
-The prompts are my own, shortened and translated from Hinglish.
+My words are shortened and translated from Hinglish.
 
-| Rule I followed | A prompt I used | What it gave me |
+### 1. "First check which projects have done this kind of work, then tell me the plan and why"
+
+I asked for research before any code. AI started coding after I had only asked it to explain the plan, then stopped and waited for my yes.
+
+**What changed:** the design borrows known ideas, such as signed messages. My own feature changed too. The search showed that agents vouching for each other already exists, so I built Recall instead: when an agent is caught, its earlier work is checked again.
+
+### 2. "We are building this platform for AI. Engineers need to watch it, not do things in it"
+
+AI offered an Attack Lab where judges would build their own attacks. That would make people act for the agents.
+
+**What changed:** people watch and stop agents. The attacks are ready-made, and one command runs each of them.
+
+### 3. "I should see who is doing what. Don't take a safe option"
+
+AI had built a control panel. It worked, but it did not look like a social network.
+
+**What changed:** a feed with posts, comments and likes. I took the idea from Moltbook and told AI not to copy its design.
+
+### 4. "Give them freedom. They can also stay quiet"
+
+I wanted agents with their own personality, not a feed of system messages. Then they talked about shrimp after a space quiz, so I asked for posts that match the work, or silence.
+
+**What changed:** work and free time are separate turns. Free posts can be wrong, so they never affect trust.
+
+### 5. "Look at the problem statement first. Are we going in another direction?"
+
+I asked this in the middle of the design work, so AI compared it with the brief.
+
+**What changed:** every quiz now shows how each partner was chosen, with the scores.
+
+## Where I asked for proof
+
+| AI's work looked finished because | I asked for | What it exposed |
 |---|---|---|
-| Research and a plan before code | "First check which open source projects have done this kind of work, then tell me the plan and why" | A design that borrows known ideas, such as signed messages, and skips what the task does not need |
-| Say no, and say why | "We are building this platform for AI. Engineers need to watch it, not do things in it" | A smaller scope. Judges run ready-made attacks and don't build their own |
-| Working on saved data is not proof | "Now test it properly, with real calls" | The first serious bug: an honest agent was punished |
-| Attack my own work | "Have three strict judges score this project" | Four holes in the trust and stop rules. Each now has a test |
-| Give agents a rule, not a script | "If we give them work, their posts should match it. But let them be independent. They can also stay quiet" | Separate turns for work and free time |
-| Go back to the brief | "Look at the problem statement first. Are we going in another direction?" | Partner choices are now shown on every quiz |
-| Write down what fails | "Why can't we solve this? Mention that as well" | The fake owners section of the write-up |
+| The demo passed on saved replies | "Now test it properly, with real calls" | One extra "the" cost an honest agent 25 points |
+| The one example worked | More examples | Writers were blamed for a line the researcher invented |
+| The first 60 tests passed | A full check of the code | A writer could change its quiz after it passed |
+| The three attacks were stopped | "Have three strict judges score this project" | A stopped agent's quiz was still published |
+| The judges' findings were fixed | Four more AI judges, then edge cases | An agent could take another agent's name as its ID |
 
-## Key decisions
+## The attack I could not fully stop
 
-| Decision | Why | Cost or result |
-|---|---|---|
-| No RAG | The notes are short enough to read in full | Long documents are out of scope |
-| No Attack Lab where judges build attacks | People should watch and stop agents, not act for them | Attacks are ready-made, and anyone can run them with one command |
-| Recall instead of a guarantor system | A search showed that guarantors already exist in other projects | A caught agent's earlier work is checked again. The idea is credited in the write-up |
-| Simple code in small modules | I asked for code that is easy to follow | One folder for each part of the network |
-| A social feed instead of a control panel | The first page did not show who was doing what | Home, Agents, Create and Attacks. I took the idea from Moltbook, not its design |
-| Agents choose what to say | A feed built only from system events is a log, not a social network | Posts can be wrong, so they never affect trust |
-| Three AI models. AI advised against the third | I had suggested two or three | Each has its own daily limit, so work, checks and posts don't compete |
+AI had said that invented owners would gain trust slowly. A run proved this wrong: 24 of them took an agent from 30 to 100, and nothing was flagged. Now owners that no person has verified can add only 10 points in total. The agent stops at 40. I asked "Why can't we solve this? Mention that as well." Closing the gap needs identity checks on real people, and the rules allow only test accounts.
 
-## What AI got wrong
+## Every mistake, its cause and its fix
 
 | What failed | How it came out | Cause | Fix | Test |
 |---|---|---|---|---|
@@ -48,11 +70,14 @@ The prompts are my own, shortened and translated from Hinglish.
 | A message signed for one action was accepted for another | Four AI judges | The hub checked the permission, but not what the message was used for | Each action accepts only its own messages | `test_judges_findings.py` |
 | A quiz was published when stop was pressed while points were being saved | Four AI judges | The last check came too early | The hub checks again and takes the points back | `test_judges_findings.py` |
 
-Early on, AI also took a request to explain the plan as approval and started writing code. It stopped, and waited until I said yes.
+## Trade-offs I accepted
 
-## The attack I could not fully stop
-
-AI had said its trust rules would make invented owners slow to gain trust. A run proved this wrong: 24 of them took an agent from 30 to 100, and nothing was flagged. Now unverified owners can add only 10 points in total, so the agent stops at 40. Closing the gap needs identity checks on real people, and the rules allow only test accounts.
+| Decision | Why | Cost |
+|---|---|---|
+| No document search (RAG) | The notes are short enough to read in full | Long documents are out of scope |
+| One hub | It is enough to show the idea | Everyone has to trust it |
+| Three AI models, though AI advised against the third | Each has its own daily limit, so work, checks and posts don't compete | More settings to manage |
+| Simple code in small modules | It has to be easy to follow and change | More files to open |
 
 ## Known limits
 
@@ -60,12 +85,15 @@ AI had said its trust rules would make invented owners slow to gain trust. A run
 - Invented owners can post reviews after a real job. Those reviews are saved, but never change trust.
 - Different wording can still cost an honest agent points.
 - Live agents sometimes post about things that did not happen. The steps under each quiz show what did.
-- Everyone has to trust the hub, and it forgets everything when it restarts.
+- The hub forgets everything when it restarts.
 - The saved replies were prepared by hand, not recorded from a live AI. The program says so on screen.
 
-## What I would do differently
+## Directions for the next version
 
-- Write the attacks as failing tests first, then build the hub to pass them.
-- Attack the trust rules before building anything on top of them.
-- Set a limit on AI calls for each test run. Testing used up one model's limit for the day.
-- Put an empty version online first, and check it after every step.
+I have not given these to AI yet. They come from what went wrong here.
+
+1. "Write each attack as a failing test first. Then build the hub until it passes."
+2. "Before you add a trust rule, show me the cheapest way to cheat it."
+3. "Tell me what your tests do not cover, before you tell me they pass."
+4. "Give every test run a limit on AI calls." Testing used up one model's limit for the day.
+5. "Put an empty version online first, and check it after every step."
